@@ -1,0 +1,180 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+enum TypeService {
+  STANDARD
+  EXPRESS
+}
+
+enum ExpeditionStatus {
+  CREATED
+  SORTING_CENTER
+  OUT_FOR_DELIVERY
+  DELIVERED
+  FAILED
+}
+
+enum DriverStatus {
+  AVAILABLE
+  BUSY
+  INACTIVE
+}
+
+
+
+enum InvoiceStatus {
+  OPEN
+  PAID
+  CANCELED
+}
+
+
+
+
+
+
+model User {
+  id    Int    @id @default(autoincrement())
+  
+  email String?
+  password String?
+
+}
+
+
+model Client {
+  id    Int    @id @default(autoincrement())
+  name  String
+  email String?
+  phone String?
+
+  expeditions Expedition[]
+  complaints  Complaint[]
+
+  invoices Invoice[]
+}
+
+model Destination {
+  id        Int   @id @default(autoincrement())
+  city      String
+  country   String
+  basePrice Float @default(0)
+  
+
+ 
+
+  pricings Pricing[]
+
+  expeditions Expedition[]
+}
+
+
+
+model Pricing {
+  id            Int         @id @default(autoincrement())
+  destinationId Int
+  typeService   TypeService
+  weightRate    Float       @default(0)
+
+  destination Destination @relation(fields: [destinationId], references: [id])
+}
+
+
+
+
+model Driver {
+  id       Int          @id @default(autoincrement())
+  fullName String
+  status   DriverStatus @default(AVAILABLE)
+
+  
+
+  expeditions Expedition[]
+
+  vehicles Vehicle[]
+}
+
+model Vehicle {
+  id          Int           @id @default(autoincrement())
+  plateNumber String
+  driverid Int
+
+  Driver      Driver      @relation(fields: [driverid], references: [id])
+
+ 
+}
+
+model Expedition {
+  id            Int             @id @default(autoincrement())
+  createdAt     DateTime        @default(now())
+
+  clientId      Int
+  destinationId Int
+  driverid      Int
+
+  typeService   TypeService
+
+  weight        Float
+  amountHT      Float
+  status        ExpeditionStatus @default(CREATED)
+
+  client      Client      @relation(fields: [clientId], references: [id])
+  Driver      Driver      @relation(fields: [driverid], references: [id])
+  destination Destination @relation(fields: [destinationId], references: [id])
+
+  invoices Invoice[]
+}
+
+
+
+
+
+
+
+
+
+model Invoice {
+  id       Int          @id @default(autoincrement())
+  clientId Int
+  date     DateTime     @default(now())
+  expeditionid Int @unique
+
+  totalHT  Float
+  vatRate  Float        @default(0.19)
+  totalTTC Float
+  status   InvoiceStatus @default(OPEN)
+
+  client Client @relation(fields: [clientId], references: [id])
+  expedition Expedition @relation(fields: [expeditionid], references: [id])
+
+  
+}
+
+
+
+
+
+
+
+
+
+model Complaint {
+  id        Int             @id @default(autoincrement())
+  clientId  Int
+  date      DateTime        @default(now())
+  subject   String
+  client      Client       @relation(fields: [clientId], references: [id])
+}
+
+
