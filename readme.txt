@@ -1,0 +1,1 @@
+for this server to  work we have 2 folders 1 for front end called client and the other server for the server to run them both at the same time  you can got to the folder that holds them both called projet si and execute in the terminal command "npm run dev". and go to localost port 3000 

@@ -55,7 +55,7 @@ export default function Login() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="w-full border border-gray-300 p-3 rounded-lg
-                       bg-white text-gray-900 placeholder-gray-400" // 👈 changed
+                       bg-white text-gray-900 placeholder-gray-400" 
             required
           />
 
@@ -65,7 +65,7 @@ export default function Login() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="w-full border border-gray-300 p-3 rounded-lg
-                       bg-white text-gray-900 placeholder-gray-400" // 👈 changed
+                       bg-white text-gray-900 placeholder-gray-400" 
             required
           />
 
